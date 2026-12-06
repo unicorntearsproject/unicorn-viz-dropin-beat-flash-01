@@ -2,7 +2,7 @@
 
 Owner: Drop-in Maintainers
 Status: active
-Last updated: 2026-06-21
+Last updated: 2026-12-05
 
 ## No flashing
 
@@ -20,7 +20,8 @@ Last updated: 2026-06-21
 ## I set max_hz above 3 but it isn't faster
 
 This is intentional. `max_hz` is hard-capped at 3 Hz (photosensitivity safety,
-WCAG/ITU). The config validator warns when a higher value is requested. Beats
+WCAG/ITU). The config validator logs a warning when a higher value is
+requested, and the app starts with 3.0. Beats
 arriving faster than the cap are dropped.
 
 ## Choosing a mode

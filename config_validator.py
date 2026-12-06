@@ -1,12 +1,16 @@
 """Optional config validation for the beat-flash-01 drop-in.
 
-Surfaces config that *requests* unsafe values.  Note the runtime governor
-hard-clamps regardless; these messages just tell the operator their requested
-value was reduced for safety.
+Returned strings are fatal: core refuses to start on any of them, so only
+malformed config (wrong types, unknown mode) is returned.  A ``max_hz`` above
+the 3 Hz safety cap is not an error: the runtime governor clamps it to 3.0, and
+this module logs one warning saying so.
 """
 from __future__ import annotations
 
+import logging
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 _NUMERIC = ('max_hz', 'max_brightness', 'flash_duration', 'beat_threshold')
 
@@ -33,9 +37,11 @@ def validate_config(config_data: dict[str, Any]) -> list[str]:
 
     max_hz = section.get('max_hz')
     if isinstance(max_hz, (int, float)) and float(max_hz) > 3.0:
-        errors.append(
-            '[beat_flash] max_hz exceeds the 3 Hz photosensitivity safety cap '
-            '(it will be clamped to 3.0)'
+        # Not returned: core treats every message as fatal, and the governor
+        # clamps the value safely on its own.
+        log.warning(
+            '[beat_flash] max_hz = %s exceeds the 3 Hz photosensitivity safety '
+            'cap; it is clamped to 3.0', max_hz,
         )
 
     mode = section.get('mode')

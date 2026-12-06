@@ -15,7 +15,7 @@ Disabled by default — the operator must opt in (``Ctrl+Shift+Alt+B`` or config
 """
 from __future__ import annotations
 
-__version__ = '0.10.0'
+__version__ = '0.10.1'
 
 import importlib.util
 import logging
@@ -97,13 +97,14 @@ void main() {
         // Brightness pulse: lift overall exposure toward the flash colour.
         outc = src * (1.0 + lvl) + uColor * (lvl * 0.25);
     } else {
-        // Full-frame screen blend + a small additive lift so the flash still
-        // reads clearly over already-bright scenes (screen blend alone barely
-        // moves near-white pixels).
+        // Full-frame screen blend toward the flash colour.
         vec3 flash = uColor * lvl;
-        vec3 screen = 1.0 - (1.0 - src) * (1.0 - flash);
-        outc = screen + uColor * (lvl * 0.18);
+        outc = 1.0 - (1.0 - src) * (1.0 - flash);
     }
+    // Brightness safety ceiling (governor.py): the flash may close at most
+    // ``lvl`` (<= 0.8) of each channel's gap to white, so no mode can drive a
+    // pixel that was not already white to full white.
+    outc = min(outc, 1.0 - (1.0 - src) * (1.0 - lvl));
     fragColor = vec4(clamp(outc, 0.0, 1.0), 1.0);
 }
 """

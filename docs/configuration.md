@@ -2,7 +2,7 @@
 
 Owner: Drop-in Maintainers
 Status: active
-Last updated: 2026-09-03
+Last updated: 2026-12-05
 
 Keys live under `[beat_flash]` in `config.toml`. All have safe defaults; the
 runtime governor hard-clamps every limit regardless of what is configured.
@@ -19,7 +19,12 @@ runtime governor hard-clamps every limit regardless of what is configured.
 | `color` | list | `[1,1,1]` | Flash colour, RGB 0–1 |
 | `beat_threshold` | float | `0.45` | Beat rising-edge trigger threshold |
 
-Validation: `config_validator.py` warns when `max_hz > 3.0` (it will be
-clamped), and flags bad types or an unknown `mode`.
+Validation: `config_validator.py` logs a warning when `max_hz > 3.0` and the
+app still starts; the governor clamps it to 3.0.  Bad types and an unknown
+`mode` are errors and stop startup.
+
+`max_brightness` bounds the rendered picture in every mode: a flash closes at
+most that fraction of each pixel's gap to white, so only pixels that were
+already white end up white.
 
 A documented copy lives in `config.full.example.toml`.

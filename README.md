@@ -1,6 +1,6 @@
 # beat-flash-01 — BPM-Locked Strobe (Safety-Governed)
 
-**Version 0.10.0**
+**Version 0.10.1**
 
 
 A global post-FX pass that flashes the frame on detected beats, drawn last in
@@ -15,7 +15,9 @@ the strobe regardless of config or external control:
 
 - **≤ 3 Hz** flash rate (WCAG 2.x / ITU-R BT.1702 general-flash threshold).
   Beats faster than the cap are dropped.
-- **Capped brightness** (≤ 0.8) so a flash never fully whites out the frame.
+- **Capped brightness** (≤ 0.8) so a flash never fully whites out the frame:
+  in every mode a flash closes at most `max_brightness` of each pixel's gap
+  to white.
 - **Non-overlapping flashes** — flash duration is clamped below the minimum
   inter-flash interval.
 
@@ -65,6 +67,7 @@ See `docs/` for operations, configuration, integration, and troubleshooting.
 
 ## Changelog
 
+- **0.10.1** — The brightness cap now bounds the picture, not just the flash level: in every mode a flash closes at most `max_brightness` (≤ 0.8) of each pixel's gap to white, so full and pulse no longer white out mid-tones (full mode at the default 0.78: mid-gray 128 → 227, was 255; black → 199, was 235). `max_hz` above 3 now logs a warning and is clamped to 3.0 instead of stopping the app at startup.
 - **0.10.0** — Control Room panel (P1 of `docs/planning/control-room-drop-in-integration-plan-2026-09-05.md`): registered on the shared **FX** page from `set_vj_api()` — mode, max Hz, live level and brightness meters, TOGGLE / MODE / − / + buttons calling the same `toggle()` / `cycle_mode()` / `adjust_brightness()` as the `Ctrl+Shift+Alt+B/N/-/=` hotkeys and flashing the same text. Unregistered in `destroy()`.
 - **0.9.0** — Stronger shipped defaults: `max_brightness` `0.7` → `0.78`
   (closer to the 0.8 safety ceiling) and `flash_duration` `0.12` → `0.22`
