@@ -2,19 +2,19 @@
 
 Owner: Drop-in Maintainers
 Status: active
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## No flashing
 
 - Confirm the strobe is switched on: `[beat_flash] start_enabled = true` (OFF by
-  default for safety) or press `Ctrl+Shift+Alt+B`.
+  default for safety) or toggle it on (hotkey in the `H` help overlay).
 - The strobe only fires on beats — confirm the audio pipeline is detecting
   beats (the HUD/Auto-VJ status shows beat activity).
 - `beat_division > 1` reduces the flash rate (every Nth beat).
 
 ## Flashing feels too weak / too strong
 
-- Adjust `max_brightness` (or `Ctrl+Shift+Alt+-` / `Ctrl+Shift+Alt+=`). It is hard-capped at
+- Adjust `max_brightness` (or the brightness hotkeys in the `H` help overlay). It is hard-capped at
   0.8 for safety and cannot be raised beyond that.
 
 ## I set max_hz above 3 but it isn't faster

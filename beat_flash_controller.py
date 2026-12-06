@@ -1,7 +1,7 @@
 """BPM-locked strobe / flash post pass with a photosensitivity safety governor.
 
-A global post-FX pass (drawn last, on top of any colour grade) that flashes the
-frame on detected beats.  All rate/intensity limits live in the GL-free
+A global post-FX pass (on top of any colour grade; only video-postfx layers draw
+after it) that flashes the frame on detected beats.  All rate/intensity limits live in the GL-free
 :class:`FlashGovernor` (see ``governor.py``) so neither the renderer nor any
 external control surface can drive the strobe past safe bounds (≤ 3 Hz, capped
 brightness, non-overlapping flashes).
@@ -11,11 +11,12 @@ flash even when the pass is otherwise idle); :meth:`apply` only renders the
 current governor level.  Shares the post-chain contract with postfx-01 /
 color-grade-01: ``apply(src_tex, dst_fbo, dt, bass, mid, treble, beat)``.
 
-Disabled by default — the operator must opt in (``Ctrl+Shift+Alt+B`` or config).
+Disabled by default — the operator must opt in (the toggle in ``HELP_ENTRIES``
+or config).
 """
 from __future__ import annotations
 
-__version__ = '0.10.2'
+__version__ = '0.10.3'
 
 import importlib.util
 import logging
@@ -339,9 +340,10 @@ class BeatFlashController:
                 unregister('beat_flash')
             except Exception:
                 pass
-        try:
-            self._vao.release()
-            self._vbo.release()
-            self._prog.release()
-        except Exception as exc:
-            log.warning('beat-flash: destroy error: %s', exc)
+        # One guard per object: a failed release must not leave the rest
+        # allocated (audit 2026-11-27 P3-6).
+        for name in ('_vao', '_vbo', '_prog'):
+            try:
+                getattr(self, name).release()
+            except Exception as exc:
+                log.warning('beat-flash: destroy error (%s): %s', name, exc)

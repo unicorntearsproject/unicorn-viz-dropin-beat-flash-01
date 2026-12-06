@@ -14,6 +14,11 @@ drive the strobe past safe bounds:
 
 The governor exposes a single :attr:`level` (0 → max-brightness) that the
 renderer multiplies into its flash overlay.
+
+Scope: these limits cover this pass only.  The combined rate of every
+full-frame flash source is core's app-wide budget
+(``vj_api.request_full_frame_flash``), passed in as ``permit``; a source that
+flashes the whole frame without asking that budget is outside both.
 """
 from __future__ import annotations
 
