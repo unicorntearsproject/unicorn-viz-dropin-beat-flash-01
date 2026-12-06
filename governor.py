@@ -17,6 +17,8 @@ renderer multiplies into its flash overlay.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+
 # Absolute safety ceilings — config may lower these but never raise them.
 _ABS_MAX_HZ = 3.0
 _ABS_MAX_BRIGHTNESS = 0.8
@@ -86,12 +88,17 @@ class FlashGovernor:
         return self._beat_division
 
     # ------------------------------------------------------------------ update
-    def update(self, dt: float, beat: float, *, active: bool = True) -> float:
+    def update(self, dt: float, beat: float, *, active: bool = True,
+               permit: Callable[[], bool] | None = None) -> float:
         """Advance the envelope by ``dt`` given a ``beat`` signal in ``[0, 1]``.
 
         Returns the new :attr:`level`.  When ``active`` is False the envelope
         only decays (no new flashes are armed).  A flash is armed on a rising
         beat edge, subject to the division counter and the rate cooldown.
+        ``permit`` is the app-wide full-frame flash budget (core's
+        ``vj_api.request_full_frame_flash``): asked last, because a grant
+        is counted, and a refusal skips this flash so the combined rate of
+        every flashing source stays under the 3 Hz ceiling.
         """
         dt = max(0.0, float(dt))
         self._cooldown = max(0.0, self._cooldown - dt)
@@ -99,7 +106,8 @@ class FlashGovernor:
         high = float(beat) >= self._beat_threshold
         if active and high and not self._was_high:
             self._beat_count += 1
-            if self._beat_count % self._beat_division == 0 and self._cooldown <= 0.0:
+            if (self._beat_count % self._beat_division == 0 and self._cooldown <= 0.0
+                    and (permit is None or permit())):
                 self._level = self._max_brightness
                 self._cooldown = self._min_interval
         self._was_high = high

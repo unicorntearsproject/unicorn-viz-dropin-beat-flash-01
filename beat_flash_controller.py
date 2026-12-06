@@ -15,7 +15,7 @@ Disabled by default — the operator must opt in (``Ctrl+Shift+Alt+B`` or config
 """
 from __future__ import annotations
 
-__version__ = '0.10.1'
+__version__ = '0.10.2'
 
 import importlib.util
 import logging
@@ -276,7 +276,11 @@ class BeatFlashController:
     def update(self, dt: float, audio: Any) -> None:
         """Advance the strobe governor on the main thread (beat → flash)."""
         beat = float(getattr(audio, 'beat', 0.0) or 0.0)
-        self._governor.update(dt, beat, active=self.enabled)
+        # Share core's app-wide flash budget when it exists (older cores
+        # lack it; the governor's own 3 Hz cap still applies then).
+        request = getattr(self._vj_api, 'request_full_frame_flash', None)
+        self._governor.update(dt, beat, active=self.enabled,
+                              permit=request if callable(request) else None)
 
     def apply(
         self,
